@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>'27 VS Junior Board 대표선거</title>
+<style>
+:root{--bg:#0d1630;--card:#18244a;--line:#2e3d70;--ink:#f4f6ff;--mute:#9aa6d0;--gold:#e9c46a;--red:#c8323f}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);overflow:hidden;
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+  -webkit-tap-highlight-color:transparent}
+button{font:inherit;border:0;cursor:pointer;border-radius:14px;padding:.75em 1.3em;font-weight:800;background:var(--gold);color:#1b1b1b}
+button.ghost{background:transparent;color:var(--mute);border:2px solid var(--line)}
+input{font:inherit;font-size:16px;border-radius:12px;border:2px solid var(--line);background:#101a3a;color:var(--ink);padding:.65em .8em;min-width:0}
+#app{height:100%;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+.center h1{font-size:26px;line-height:1.3} .center h1 small{display:block;color:var(--gold);font-size:15px;letter-spacing:.1em;margin-bottom:6px}
+.center p{color:var(--mute);font-size:14px}
+.row{display:flex;gap:8px;width:min(340px,100%)} .row input{flex:1}
+.pick{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;width:min(340px,100%)}
+.pick button{background:var(--card);border:2px solid var(--line);font-size:26px;padding:6px 0;border-radius:12px}
+.pick button.on{border-color:var(--gold);background:#2a3870}
+.err{color:#ff8a8a;min-height:1.2em;font-size:14px}
+
+svg.av{display:block;width:1em;height:1.32em;overflow:visible}
+svg.avh{height:.87em}
+.join{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 16px}
+.jtop{display:flex;gap:14px;align-items:center;width:100%;max-width:360px}
+.pvw{font-size:88px;background:#101a3a;border-radius:18px;padding:6px 16px}
+.jside{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.jside input{width:100%;font-size:18px} .jside button{font-size:15px;padding:.5em}
+.tabs{display:flex;gap:6px;width:100%;max-width:360px}
+.tabs button{flex:1;padding:.6em 0;font-size:15px;background:#101a3a;color:var(--mute);border-radius:10px}
+.tabs button.sel{background:var(--red);color:#fff}
+.opts{flex:1;min-height:0;overflow-y:auto;width:100%;max-width:360px;text-align:left;-webkit-overflow-scrolling:touch}
+.opts h4{font-size:13px;color:var(--mute);margin:6px 2px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.oc{padding:3px;background:#101a3a;border:2px solid transparent;border-radius:12px;display:grid;place-items:center}
+.oc.sel{border-color:var(--gold);background:var(--card)}
+.oc svg.av{width:100%;height:auto}
+.sw{aspect-ratio:1;border-radius:50%;border:3px solid var(--bg);padding:0;box-shadow:0 0 0 2px var(--line)}
+.sw.sel{box-shadow:0 0 0 3px var(--gold)}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;background:#101a3a;color:var(--mute);padding:.55em;font-size:15px;border:2px solid transparent}
+.seg button.sel{background:var(--card);color:#fff;border-color:var(--gold)}
+.join .big{font-size:20px;width:100%;max-width:360px}
+.join .err{min-height:0}
+/* 맵 */
+.map{position:relative;overflow:hidden;background:
+  radial-gradient(ellipse at 50% 46%,#ffffff 0%,#e6eefb 45%,#c5d4ee 100%);touch-action:none;user-select:none;-webkit-user-select:none}
+.map::before{content:"'27 VS JUNIOR BOARD 대표선거";position:absolute;left:0;right:0;top:4%;text-align:center;font-weight:900;letter-spacing:.3em;
+  color:rgba(30,50,100,.16);font-size:calc(var(--u)*3)}
+.deco{position:absolute;transform:translate(-50%,-85%);line-height:1;pointer-events:none}
+.ch{position:absolute;transform:translate(-50%,-85%);display:flex;flex-direction:column;align-items:center;pointer-events:none;will-change:left,top}
+.ch .e{line-height:1;font-size:calc(var(--u)*var(--cs));filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
+.ch .n{margin-top:2px;background:rgba(13,22,48,.82);color:#fff;border-radius:99px;padding:1px 8px;white-space:nowrap;font-weight:700;font-size:calc(var(--u)*var(--ns))}
+.ch.me .n{background:var(--red)}
+.ch .bub{position:absolute;bottom:100%;left:50%;transform:translateX(-50%) translateY(6px);margin-bottom:6px;background:#fff;color:#14203f;
+  border:2px solid #14203f;border-radius:14px;padding:.35em .7em;width:max-content;max-width:14em;text-align:center;word-break:break-all;
+  font-weight:700;font-size:calc(var(--u)*var(--bs));opacity:0;transition:opacity .25s,transform .25s;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+.ch .bub.show{opacity:1;transform:translateX(-50%)}
+.ch .bub::after{content:"";position:absolute;top:100%;left:50%;margin-left:-6px;border:6px solid transparent;border-top-color:#14203f}
+
+.notice{position:absolute;left:50%;bottom:2.5%;transform:translateX(-50%);z-index:6000;width:max-content;max-width:94%;text-align:center;
+  background:var(--red);color:#fff;font-weight:900;border:3px solid #fff;border-radius:999px;padding:.45em 1.3em;
+  font-size:calc(var(--u)*var(--nt));box-shadow:0 6px 18px rgba(0,0,0,.35);pointer-events:none}
+.gift{position:absolute;transform:translate(-50%,-85%);line-height:1;font-size:calc(var(--u)*var(--cs)*.78);pointer-events:none;
+  filter:drop-shadow(0 0 10px #ffd23f) drop-shadow(0 4px 3px rgba(0,0,0,.3));animation:gpop .45s cubic-bezier(.2,1.6,.4,1),gbob .8s .45s ease-in-out infinite alternate}
+@keyframes gpop{from{transform:translate(-50%,-85%) scale(0)}} @keyframes gbob{to{transform:translate(-50%,-97%)}}
+.gift svg{display:block;width:1em;height:1em}
+.toast{position:absolute;left:50%;top:15%;transform:translateX(-50%);z-index:6500;background:#ffd23f;color:#1b1b1b;font-weight:900;border:3px solid #fff;
+  border-radius:999px;padding:.4em 1.2em;font-size:calc(var(--u)*var(--nt));white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.toast.show{opacity:1}
+.winners{position:absolute;right:1.5%;top:2.5%;z-index:5500;background:rgba(13,22,48,.92);color:#fff;border:1px solid var(--line);border-radius:12px;
+  padding:.5em .9em;font-weight:700;font-size:calc(var(--u)*var(--ns)*1.15);line-height:1.6;display:none;text-align:left}
+.winners b{color:var(--gold)}
+.result{position:absolute;inset:0;z-index:7000;background:rgba(13,22,48,.9);display:none;flex-direction:column;align-items:center;justify-content:center;gap:3vh;color:#fff}
+.result h2{font-size:5vw;color:var(--gold)} .result .rw{display:flex;gap:5vw}
+.result .w{display:flex;flex-direction:column;align-items:center;gap:1vh;font-size:9vw} .result .w span{font-size:2.6vw;font-weight:800}
+.panel .btns{display:flex;flex-direction:column;gap:6px;width:100%} .panel .btns button{font-size:15px;padding:.55em .8em;width:100%}
+.panel .btns button:disabled{opacity:.55;cursor:default}
+/* 진행자 화면 */
+.host{flex:1;display:flex;min-height:0}
+.host .map{flex:1;--cs:5.6;--ns:1.15;--bs:1.5;--nt:2.6}
+.panel{position:absolute;left:16px;top:16px;z-index:5000;background:rgba(13,22,48,.92);border:1px solid var(--line);border-radius:16px;padding:14px;
+  display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.panel .qr{background:#fff;padding:8px;border-radius:10px;line-height:0}
+.panel .code{font-size:34px;font-weight:900;letter-spacing:.2em;color:var(--gold)}
+.panel .lbl{font-size:12px;color:var(--mute)} .panel .url{font-size:11px;color:var(--mute);max-width:190px;word-break:break-all}
+.panel .cnt{font-weight:800}
+
+/* 참가자 화면 */
+.play{flex:1;display:flex;flex-direction:column;min-height:0}
+.play .top{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;font-size:13px;color:var(--mute)}
+.play .top b{color:var(--ink)}
+.play .map{flex:1;min-height:0;--cs:9;--ns:2.6;--bs:3.1;--nt:4.2}
+.ctl{display:flex;align-items:center;gap:12px;padding:10px 12px}
+.pad{position:relative;flex:none;width:min(32vw,128px);aspect-ratio:1;border-radius:50%;background:var(--card);border:2px solid var(--line);touch-action:none}
+.knob{position:absolute;left:50%;top:50%;width:44%;aspect-ratio:1;border-radius:50%;background:var(--gold);transform:translate(-50%,-50%);pointer-events:none}
+.chat{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.chat .row{width:100%} .chat button{padding:.65em 1em}
+.chat .hint{font-size:12px;color:var(--mute)}
+.banner{background:#ff9f1a;color:#1b1b1b;font-weight:700;font-size:12px;text-align:center;padding:3px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script type="module">
+/* ===== 설정 ===== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAFhGKBsbNO78pm6NBEByg8n8MlIM4oglM",
+  authDomain: "leadership-summit-94d20.firebaseapp.com",
+  databaseURL: "https://leadership-summit-94d20-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "leadership-summit-94d20",
+  appId: "1:589908249087:web:39fc777ada35a938a23fca"
+};
+const BUBBLE_MS = 5000;      // 말풍선 노출 시간
+const SPEED = 0.30;          // 1초에 맵 가로의 30% 이동
+const SEND_MS = 100;         // 위치 전송 간격
+const DECO = [["🎄",.5,.5,13],["🎁",.44,.53,3.2],["🎁",.56,.54,3.6],["🎁",.5,.56,2.8],["⛄",.14,.42,6],["🌲",.06,.3,8],["🌲",.93,.34,8],
+  ["🌲",.88,.9,9],["🌲",.1,.92,9],["🏠",.83,.3,9],["🔥",.26,.74,4],["🪵",.22,.76,3],["🪵",.3,.77,3],["🛷",.72,.72,5],["🔔",.36,.2,3]];
+
+/* =====================================================================
+   아바타 — 코드 "성별.피부.얼굴.머리.머리색.모자.의상종류.원피스.투피스"
+   ===================================================================== */
+const SKINS = ["#fff0e4","#ffe4d0","#ffd9bf","#fbcdab","#f3c097","#e9b184","#dea274","#d09263","#bf8254","#ad7247","#99623b","#845231","#6e4328","#583420","#452818"];
+const HAIRC = ["#1c1c1c","#3b2a20","#5a3a22","#8a5a2b","#b9803a","#e0b45a","#f2dc8a","#c0392b","#e67e22","#ff7eb6","#8e5bd6","#3d7bf0","#2bb8a3","#9aa0a6","#f2f2f2"];
+const INK = "#2a2320";
+const LN = `fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"`;
+const OL = `stroke="rgba(0,0,0,.22)" stroke-width=".8"`;
+const shade = (h, f) => "#" + [1, 3, 5].map(i => Math.max(0, Math.min(255, Math.round(parseInt(h.substr(i, 2), 16) * f))).toString(16).padStart(2, "0")).join("");
+const tint = (h, f) => "#" + [1, 3, 5].map(i => { const v = parseInt(h.substr(i, 2), 16); return Math.round(v + (255 - v) * f).toString(16).padStart(2, "0"); }).join("");
+const AV_MAX = [2, 15, 15, 15, 15, 16, 2, 15, 15];
+const parseAv = s => { const a = String(s || "").split(".").map(Number); return a.length === 9 && a.every(Number.isFinite) ? a.map((v, i) => ((v % AV_MAX[i]) + AV_MAX[i]) % AV_MAX[i]) : [0, 3, 0, 0, 0, 0, 1, 0, 0]; };
+const randomAv = () => AV_MAX.map(n => Math.floor(Math.random() * n)).join(".");
+
+function hairSVG(i, c) {
+  const d = shade(c, .78), p = (dd, f = c, x = "") => `<path d="${dd}" fill="${f}" ${x}/>`;
+  const CAP = "M23.5 44 C21 3 79 3 76.5 44 C75 31 66 24 50 24 C34 24 25 31 23.5 44Z";
+  const SIDE = "M23.5 44 C21 3 79 3 76.5 44 C76 33 70 26 62 25 C54 33 38 35 27 31 Q24 37 23.5 44Z";
+  const BANG = "M23 44 C21 3 79 3 77 44 L76 36 Q63 27 50 33 Q37 27 24 36Z";
+  switch (i) {
+    case 0: return ["", p(CAP)];
+    case 1: return ["", p(SIDE)];
+    case 2: return ["", p("M22.5 47 C19 2 81 2 77.5 47 L76 35 Q50 31 24 35Z")];
+    case 3: return ["", p("M23.5 44 L21 27 L29 31 L27 14 L37 22 L40 6 L48 18 L55 4 L59 19 L69 8 L69 23 L79 19 L75 33 L76.5 44 C74 32 66 26 50 26 C34 26 26 32 23.5 44Z")];
+    case 4: return [`<circle cx="50" cy="33" r="31" fill="${c}"/><circle cx="24" cy="22" r="9" fill="${c}"/><circle cx="76" cy="22" r="9" fill="${c}"/><circle cx="50" cy="6" r="9" fill="${c}"/><circle cx="35" cy="9" r="9" fill="${c}"/><circle cx="65" cy="9" r="9" fill="${c}"/>`,
+      p("M25 38 C28 21 72 21 75 38 C68 28 58 25 50 25 C42 25 32 28 25 38Z")];
+    case 5: return ["", p("M24.3 40 C24 9 76 9 75.7 40 C72 28 64 22 50 22 C36 22 28 28 24.3 40Z", c, 'opacity=".8"')];
+    case 6: return ["", p("M23.5 44 C22 14 30 8 42 9 C50 -3 84 2 76.5 44 C75 32 70 26 62 25 C52 24 40 22 30 29 Q25 35 23.5 44Z")];
+    case 7: return [p("M21 40 C19 4 81 4 79 40 V62 Q79 71 70 71 H30 Q21 71 21 62Z", d), p(BANG)];
+    case 8: return [p("M20 40 C18 2 82 2 80 40 V97 Q80 101 76 101 H24 Q20 101 20 97Z", d), p(SIDE)];
+    case 9: return [p("M70 18 C92 12 98 44 86 64 C85 50 82 40 71 34Z", d) + `<circle cx="74" cy="24" r="3.4" fill="#ff5a7a"/>`, p(CAP)];
+    case 10: return [p("M27 30 C8 28 5 60 13 82 C17 66 22 56 29 48Z", d) + p("M73 30 C92 28 95 60 87 82 C83 66 78 56 71 48Z", d), p(BANG) + `<circle cx="24" cy="34" r="3" fill="#ff5a7a"/><circle cx="76" cy="34" r="3" fill="#ff5a7a"/>`];
+    case 11: return ["", `<circle cx="50" cy="9" r="9.5" fill="${d}"/>` + p(CAP)];
+    case 12: return ["", `<circle cx="27" cy="14" r="9.5" fill="${d}"/><circle cx="73" cy="14" r="9.5" fill="${d}"/>` + p(BANG)];
+    case 13: return [p("M20 40 C18 2 82 2 80 40 C85 55 76 62 82 76 C87 90 79 101 72 99 H28 C21 101 13 90 18 76 C24 62 15 55 20 40Z", d), p("M23.5 44 C21 3 79 3 76.5 44 C74 32 62 27 50 21 C38 27 26 32 23.5 44Z")];
+    default: return ["", p("M24.3 40 C24 9 76 9 75.7 40 C72 28 64 22 50 22 C36 22 28 28 24.3 40Z", c, 'opacity=".45"') + p("M43 27 C40 6 46 -2 50 -2 C54 -2 60 6 57 27Z")];
+  }
+}
+
+function hatSVG(i) {
+  const p = (dd, f, x = OL) => `<path d="${dd}" fill="${f}" ${x}/>`;
+  switch (i) {
+    case 1: return p("M25 30 C25 5 75 5 75 30Z", "#e5484d") + p("M48 27 H76 Q92 28 94 35 Q78 32 48 33Z", "#b6343a") + `<circle cx="50" cy="10" r="2.2" fill="#b6343a"/>`;
+    case 2: return p("M24 31 C22 3 78 3 76 31Z", "#3d7bf0") + `<rect x="21.5" y="26" width="57" height="8.5" rx="4" fill="#2a5bc0" ${OL}/><circle cx="50" cy="6" r="5.5" fill="#fff" ${OL}/>`;
+    case 3: return `<rect x="34" y="-3" width="32" height="24" rx="2" fill="#222"/><rect x="34" y="14" width="32" height="5" fill="#e5484d"/><ellipse cx="50" cy="21.5" rx="30" ry="4.5" fill="#222"/>`;
+    case 4: return p("M29 25 L27 5 L39 15 L50 1 L61 15 L73 5 L71 25Z", "#ffcf3f", 'stroke="#c99a12" stroke-width="1" stroke-linejoin="round"') + `<circle cx="50" cy="19" r="2.6" fill="#e5484d"/><circle cx="38" cy="20" r="2" fill="#3d7bf0"/><circle cx="62" cy="20" r="2" fill="#2bb8a3"/>`;
+    case 5: return p("M35 23 L53 -3 L67 23Z", "#ff5fa2") + `<circle cx="50" cy="13" r="1.8" fill="#fff"/><circle cx="57" cy="18" r="1.8" fill="#ffe27a"/><circle cx="44" cy="19" r="1.8" fill="#7ee0ff"/><circle cx="53" cy="-2" r="4" fill="#ffe27a"/>`;
+    case 6: return `<ellipse cx="50" cy="25" rx="39" ry="7" fill="#e8c97a" ${OL}/>` + p("M31 24 C31 2 69 2 69 24Z", "#f0d68f") + `<path d="M31.5 19 Q50 24 68.5 19 V24 Q50 28 31.5 24Z" fill="#c0392b"/>`;
+    case 7: return `<ellipse cx="47" cy="17" rx="28" ry="11.5" fill="#c0392b" transform="rotate(-12 47 17)" ${OL}/><path d="M50 4 l2 -5" stroke="#8f2a20" stroke-width="2.5" stroke-linecap="round"/>`;
+    case 8: return p("M6 25 Q20 15 32 22 H68 Q80 15 94 25 Q72 33 50 31 Q28 33 6 25Z", "#9c6b3f") + p("M32 23 C30 0 44 3 50 9 C56 3 70 0 68 23Z", "#b07a48") + `<path d="M32 19 Q50 24 68 19 V23 Q50 27 32 23Z" fill="#5d3d22"/>`;
+    case 9: return `<g fill="#fff" stroke="#c9ced6" stroke-width="1"><circle cx="37" cy="9" r="10"/><circle cx="63" cy="9" r="10"/><circle cx="50" cy="5" r="11"/><rect x="33" y="13" width="34" height="13" rx="2"/></g>`;
+    case 10: return p("M25 29 C27 4 62 -2 80 20 L89 35 L74 28Z", "#e5484d") + `<rect x="21.5" y="24" width="57" height="9" rx="4.5" fill="#fff" ${OL}/><circle cx="89" cy="37" r="5.5" fill="#fff" ${OL}/>`;
+    case 11: return `<path d="M25 30 C28 7 72 7 75 30" fill="none" stroke="#333" stroke-width="3"/>` + p("M27 21 L29 1 L44 12Z", "#333", "") + p("M73 21 L71 1 L56 12Z", "#333", "") + p("M30.5 17 L31.5 6 L40 12.5Z", "#ff9ec4", "") + p("M69.5 17 L68.5 6 L60 12.5Z", "#ff9ec4", "");
+    case 12: return `<path d="M33 16 V27 Q50 33 67 27 V16Z" fill="#2b2b2b"/>` + p("M50 1 L86 13 L50 25 L14 13Z", "#1b1b1b", "") + `<path d="M50 13 L80 15 V29" fill="none" stroke="#ffcf3f" stroke-width="1.6"/><circle cx="80" cy="30" r="2.4" fill="#ffcf3f"/>`;
+    case 13: return p("M26 28 C26 2 74 2 74 28Z", "#ffcf3f") + `<rect x="46.5" y="4" width="7" height="22" rx="3" fill="#e0ad1b"/><rect x="19" y="25" width="62" height="6" rx="3" fill="#e0ad1b" ${OL}/>`;
+    case 14: return `<path d="M22.5 44 C20 2 80 2 77.5 44" fill="none" stroke="#333" stroke-width="4" stroke-linecap="round"/><rect x="16" y="36" width="10" height="18" rx="5" fill="#e5484d" ${OL}/><rect x="74" y="36" width="10" height="18" rx="5" fill="#e5484d" ${OL}/>`;
+    case 15: return p("M28 25 C30 4 70 4 72 25 L82 35 Q50 42 18 35Z", "#7fb069") + `<path d="M28.5 23 Q50 28 71.5 23" fill="none" stroke="#5c8a49" stroke-width="2.5"/>`;
+    default: return "";
+  }
+}
+
+const FACES = [["dot","dot","smile"],["big","big","smile","blush"],["arc","arc","grin"],["dot","arc","tongue"],["dot","dot","o"],["dot","dot","smirk","sun"],["dot","dot","smile","glasses"],["line","line","flat"],["dot","dot","smirk","brows"],["sq","sq","grin"],["heart","heart","smile"],["dot","dot","cat","blush"],["dot","dot","smile2","stache"],["big","big","frown","tear"],["dot","dot","grin","freckles"]];
+function faceSVG(i, g) {
+  const E = {
+    dot: x => `<circle cx="${x}" cy="45" r="3" fill="${INK}"/><circle cx="${x + 1}" cy="44" r="1" fill="#fff"/>`,
+    big: x => `<ellipse cx="${x}" cy="45" rx="3.8" ry="4.8" fill="${INK}"/><circle cx="${x + 1.2}" cy="43.2" r="1.5" fill="#fff"/><circle cx="${x - 1.2}" cy="47" r=".8" fill="#fff"/>`,
+    arc: x => `<path d="M${x - 3.6} 46.5 Q${x} 41 ${x + 3.6} 46.5" ${LN}/>`,
+    line: x => `<path d="M${x - 3.5} 45.5 H${x + 3.5}" ${LN}/>`,
+    sq: (x, r) => `<path d="M${r ? x + 3 : x - 3} 42 L${r ? x - 3 : x + 3} 45 L${r ? x + 3 : x - 3} 48" ${LN}/>`,
+    heart: x => `<path d="M${x} 49.5 l-4.2-4.4 a2.4 2.4 0 0 1 4.2-2.6 a2.4 2.4 0 0 1 4.2 2.6Z" fill="#ff4d7e"/>`,
+  };
+  const M = {
+    smile: `<path d="M45 54 Q50 59.5 55 54" ${LN}/>`,
+    smile2: `<path d="M46 57.5 Q50 60.5 54 57.5" ${LN}/>`,
+    grin: `<path d="M43.5 53 Q50 64 56.5 53Z" fill="#8c2f39"/><path d="M46.6 58 Q50 61 53.4 58 Q50 56.4 46.6 58Z" fill="#ff8fa3"/>`,
+    o: `<ellipse cx="50" cy="56.5" rx="2.8" ry="3.6" fill="#8c2f39"/>`,
+    flat: `<path d="M46 56 H54" ${LN}/>`,
+    cat: `<path d="M44.5 54 Q47.2 57.5 50 54 Q52.8 57.5 55.5 54" ${LN}/>`,
+    tongue: `<path d="M45 54 Q50 59.5 55 54" ${LN}/><path d="M48.5 57 h5 v2.6 a2.5 2.5 0 0 1 -5 0Z" fill="#ff7a93"/>`,
+    smirk: `<path d="M45.5 55.5 Q52 58 56 52.5" ${LN}/>`,
+    frown: `<path d="M45 58 Q50 53.5 55 58" ${LN}/>`,
+  };
+  const X = {
+    blush: `<ellipse cx="32.5" cy="52" rx="4" ry="2.4" fill="#ff7a8a" opacity=".45"/><ellipse cx="67.5" cy="52" rx="4" ry="2.4" fill="#ff7a8a" opacity=".45"/>`,
+    glasses: `<g fill="rgba(255,255,255,.18)" stroke="#333" stroke-width="1.6"><circle cx="40" cy="45" r="6.4"/><circle cx="60" cy="45" r="6.4"/></g><path d="M46.4 45 H53.6 M33.6 44 L25 42 M66.4 44 L75 42" stroke="#333" stroke-width="1.6"/>`,
+    sun: `<rect x="32" y="40" width="15.5" height="10.5" rx="4" fill="#111"/><rect x="52.5" y="40" width="15.5" height="10.5" rx="4" fill="#111"/><path d="M47 43 H53 M32 43 L24.5 41 M68 43 L75.5 41" stroke="#111" stroke-width="2"/><path d="M35 43 l4 -1.5 M55.5 43 l4 -1.5" stroke="#fff" stroke-width="1.2" opacity=".6" stroke-linecap="round"/>`,
+    brows: `<path d="M35.5 38.5 L44 41 M64.5 38.5 L56 41" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>`,
+    stache: `<path d="M50 52 Q45.5 49.5 41 53.5 Q46 56.5 50 53.6 Q54 56.5 59 53.5 Q54.5 49.5 50 52Z" fill="#3b2a20"/>`,
+    tear: `<path d="M34.5 50 q-2.8 4.4 0 6 q2.8-1.6 0-6Z" fill="#6cc4ff"/>`,
+    freckles: `<g fill="#b3703f" opacity=".7"><circle cx="32" cy="51" r=".9"/><circle cx="35" cy="53" r=".9"/><circle cx="30.5" cy="54" r=".9"/><circle cx="68" cy="51" r=".9"/><circle cx="65" cy="53" r=".9"/><circle cx="69.5" cy="54" r=".9"/></g>`,
+  };
+  const f = FACES[i] || FACES[0];
+  let s = E[f[0]](40, false) + E[f[1]](60, true);
+  if (g && f[0] !== "heart" && f[3] !== "sun") s += `<path d="M36.6 43 L34.2 41.2 M36 45.4 L33.4 44.9 M63.4 43 L65.8 41.2 M64 45.4 L66.6 44.9" stroke="${INK}" stroke-width="1.2" stroke-linecap="round"/>`;
+  return s + M[f[2]] + (f[3] ? X[f[3]] : "");
+}
+
+const ONE = [
+  { t: "dress", c: "#e5484d", d: "belt" }, { t: "dress", c: "#27408b", d: "collar" }, { t: "dress", c: "#ffd23f", d: "dots" },
+  { t: "dress", c: "#ff9ec4", d: "flowers" }, { t: "dress", c: "#222222", d: "pearls", bare: 1 },
+  { t: "overall", c: "#4a78c2", sh: "#ffffff" }, { t: "overall", c: "#b99a63", sh: "#e5484d" },
+  { t: "jump", c: "#2f6fb5", d: "zip" }, { t: "jump", c: "#7d5bd0", d: "side" }, { t: "jump", c: "#8a9099", d: "side" },
+  { t: "jump", c: "#2d3a6b", d: "stars" }, { t: "jump", c: "#a8703f", d: "tummy" }, { t: "coat", c: "#ffffff" },
+  { t: "jump", c: "#d8322f", d: "star", cape: "#2a4fb0" }, { t: "jump", c: "#4caf50", d: "tummy" },
+];
+const TWO = [
+  { c: "#ffffff", s: 1, b: "pants", bc: "#3b5f9e" }, { c: "#ffffff", s: 1, d: "stripes", dc: "#e5484d", b: "shorts", bc: "#2d3a6b" },
+  { c: "#9aa0a6", s: 2, d: "hoodie", b: "pants", bc: "#222222" }, { c: "#1f2a44", s: 2, d: "suit", dc: "#c0392b", b: "pants", bc: "#1f2a44" },
+  { c: "#ffffff", s: 2, d: "buttons", b: "skirt", bc: "#222222" }, { c: "#c8102e", s: 1, d: "collar", b: "pants", bc: "#b99a63" },
+  { c: "#27408b", s: 2, d: "jacket", dc: "#ffffff", b: "pants", bc: "#3b5f9e" }, { c: "#ffd23f", s: 1, b: "skirt", bc: "#4a78c2" },
+  { c: "#2e7d4f", s: 2, b: "pants", bc: "#6b4a2f" }, { c: "#ffb3d1", s: 2, d: "buttons", b: "skirt", bc: "#ffffff" },
+  { c: "#222222", s: 2, d: "jacket", dc: "#dddddd", b: "pants", bc: "#222222" }, { c: "#e5484d", s: 1, d: "number", b: "shorts", bc: "#ffffff" },
+  { c: "#ffffff", s: 1, d: "pin", dc: "#27408b", b: "pants", bc: "#ffffff" }, { c: "#18a7b5", s: 1, d: "flowers", b: "shorts", bc: "#f2e3c0" },
+  { c: "#222222", s: 2, b: "pants", bc: "#7d8590" },
+];
+const PTS = [[41, 72], [50, 77], [59, 72], [44, 85], [56, 85], [38, 97], [50, 95], [62, 97], [44, 105], [57, 105]];
+function decoSVG(d, c, dc, dress) {
+  const pts = dress ? PTS : PTS.slice(0, 5).concat([[39, 92], [61, 92], [50, 91]]);
+  switch (d) {
+    case "belt": return `<rect x="35.5" y="81" width="29" height="3.6" fill="${shade(c, .6)}"/>`;
+    case "collar": return `<path d="M42.5 65 L50 73 L57.5 65 L54 63.5 L50 68 L46 63.5Z" fill="#fff" ${OL}/>`;
+    case "dots": return pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.7" fill="#fff"/>`).join("");
+    case "flowers": return pts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="2" fill="${["#fff", "#ffe27a", "#ff6b9d"][i % 3]}"/><circle cx="${x}" cy="${y}" r=".8" fill="${["#ffb020", "#ff6b9d", "#fff"][i % 3]}"/>`).join("");
+    case "pearls": return [[43.5, 67], [46.5, 69.2], [50, 70], [53.5, 69.2], [56.5, 67]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.3" fill="#fff"/>`).join("");
+    case "stripes": return [70.5, 76.5, 82.5, 88.5].map(y => `<rect x="35.6" y="${y}" width="28.8" height="2.8" fill="${dc}"/>`).join("");
+    case "pin": return [39, 44.5, 50, 55.5, 61].map(x => `<path d="M${x} 66 V97" stroke="${dc}" stroke-width=".8"/>`).join("");
+    case "zip": return `<path d="M50 65 V98" stroke="${shade(c, .6)}" stroke-width="1.4"/><rect x="54" y="74" width="7" height="5.5" rx="1" fill="${shade(c, .8)}"/><rect x="35.5" y="86" width="29" height="3" fill="${shade(c, .7)}"/>`;
+    case "side": return `<rect x="35.6" y="67" width="2.2" height="31" fill="#fff"/><rect x="62.2" y="67" width="2.2" height="31" fill="#fff"/><path d="M50 65 V84" stroke="${shade(c, .65)}" stroke-width="1.2"/>`;
+    case "stars": return PTS.slice(0, 5).map(([x, y]) => `<path d="M${x} ${y - 2.2} l.7 1.5 1.6 .2 -1.2 1.1 .3 1.6 -1.4 -.8 -1.4 .8 .3 -1.6 -1.2 -1.1 1.6 -.2Z" fill="#ffe27a"/>`).join("");
+    case "tummy": return `<ellipse cx="50" cy="83" rx="9.5" ry="11" fill="${tint(c, .45)}"/>`;
+    case "star": return `<path d="M50 72 l2.5 5.2 5.7 .7 -4.2 3.9 1.1 5.6 -5.1 -2.8 -5.1 2.8 1.1 -5.6 -4.2 -3.9 5.7 -.7Z" fill="#ffd23f"/>`;
+    case "hoodie": return `<rect x="41.5" y="84" width="17" height="8.5" rx="3" fill="${shade(c, .82)}"/><path d="M46.5 67 V76 M53.5 67 V76" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>`;
+    case "suit": return `<path d="M43.5 65 L50 80 L56.5 65Z" fill="#fff"/><path d="M50 67.5 l-2.4 3.5 2.4 12 2.4 -12Z" fill="${dc}"/><path d="M43.5 65 L50 80 L56.5 65" fill="none" stroke="${tint(c, .25)}" stroke-width="1.2"/><circle cx="50" cy="88" r="1.1" fill="${tint(c, .3)}"/>`;
+    case "jacket": return `<path d="M44.5 65 H55.5 V98 H44.5Z" fill="${dc}"/><path d="M44.5 65 V98 M55.5 65 V98" stroke="${shade(c, .6)}" stroke-width="1"/>`;
+    case "buttons": return [72, 80, 88].map(y => `<circle cx="50" cy="${y}" r="1.3" fill="${shade(c, .55)}"/>`).join("") + `<path d="M50 66 V97" stroke="${shade(c, .8)}" stroke-width=".6"/>`;
+    case "number": return `<text x="50" y="88" font-size="15" font-weight="900" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif">7</text>`;
+    default: return "";
+  }
+}
+
+function avatarSVG(code, crop) {
+  const [g, sk, fc, hr, hc, ht, om, o1, o2] = parseAv(code);
+  const s = SKINS[sk], sd = shade(s, .88);
+  const TORSO = g ? "M37 70 Q37 65 42 65 H58 Q63 65 63 70 L65 98 H35Z" : "M35 70 Q35 65 41 65 H59 Q65 65 65 70 V98 H35Z";
+  const arm = (r, sleeve, long) => {
+    const x = r ? 64 : 27, cx = r ? 68.5 : 31.5;
+    return `<g transform="rotate(${r ? -8 : 8} ${r ? 69 : 31} 68)"><rect x="${x}" y="67" width="9" height="27" rx="4.5" fill="${long ? sleeve : s}" ${long ? OL : ""}/>` +
+      (long ? `<circle cx="${cx}" cy="91" r="4.5" fill="${s}"/>` : sleeve ? `<rect x="${x}" y="67" width="9" height="12" rx="4" fill="${sleeve}" ${OL}/>` : "") + `</g>`;
+  };
+  const arms = (sleeve, long) => arm(0, sleeve, long) + arm(1, sleeve, long);
+  const legs = `<rect x="40" y="96" width="8.5" height="24" rx="3" fill="${s}"/><rect x="51.5" y="96" width="8.5" height="24" rx="3" fill="${s}"/>`;
+  const shoes = c => `<ellipse cx="43" cy="121" rx="6.8" ry="3.6" fill="${c}"/><ellipse cx="57" cy="121" rx="6.8" ry="3.6" fill="${c}"/>`;
+  const pants = (c, len) => `<rect x="35" y="90" width="30" height="10" fill="${c}"/><rect x="38.5" y="96" width="11" height="${len}" rx="2" fill="${c}" ${OL}/><rect x="50.5" y="96" width="11" height="${len}" rx="2" fill="${c}" ${OL}/>`;
+  const torso = c => `<path d="${TORSO}" fill="${c}" ${OL}/>`;
+  let back = "", body = "";
+  if (om === 0) {
+    const o = ONE[o1];
+    if (o.t === "dress") body = legs + shoes("#333") + `<path d="M36 82 H64 L72 110 H28Z" fill="${o.c}" ${OL}/>` + arms(o.bare ? null : o.c, false) + torso(o.c) + decoSVG(o.d, o.c, null, true);
+    else if (o.t === "overall") body = legs + shoes("#6b4a2f") + pants(o.c, 23) + arms(o.sh, false) + torso(o.sh) +
+      `<path d="M35.3 88 H64.7 V98 H35.3Z" fill="${o.c}"/><rect x="41" y="75" width="18" height="15" rx="2" fill="${o.c}" ${OL}/><path d="M42.5 76 L40.5 65.5 M57.5 76 L59.5 65.5" stroke="${o.c}" stroke-width="3.2"/><circle cx="43.5" cy="77.5" r="1.2" fill="#ffd23f"/><circle cx="56.5" cy="77.5" r="1.2" fill="#ffd23f"/>`;
+    else if (o.t === "coat") body = legs + shoes("#333") + pants("#5b6470", 23) + `<path d="M34.5 90 H65.5 V111 H34.5Z" fill="#fff" ${OL}/>` + arms("#ffffff", true) + torso("#ffffff") +
+      `<path d="M44.5 65 L50 74 L55.5 65Z" fill="#6fa8dc"/><path d="M50 74 V111" stroke="#c9ced6" stroke-width="1"/><rect x="54" y="78" width="7" height="6" rx="1" fill="none" stroke="#c9ced6"/><path d="M56 77 v4" stroke="#3d7bf0" stroke-width="1.2"/>`;
+    else {
+      if (o.cape) back = `<path d="M36 67 L22 110 H78 L64 67Z" fill="${o.cape}" ${OL}/>`;
+      body = legs + shoes(shade(o.c, .6)) + pants(o.c, 23) + arms(o.c, true) + torso(o.c) + decoSVG(o.d, o.c);
+    }
+  } else {
+    const o = TWO[o2];
+    const bottom = o.b === "skirt" ? `<path d="M35 90 H65 L70 109 H30Z" fill="${o.bc}" ${OL}/>` : pants(o.bc, o.b === "shorts" ? 9 : 23);
+    body = legs + shoes(o.b === "pants" ? "#333" : "#fff\" stroke=\"#999") + bottom + arms(o.c, o.s === 2) +
+      (o.d === "hoodie" ? `<ellipse cx="50" cy="66.5" rx="14" ry="5.5" fill="${shade(o.c, .8)}"/>` : "") + torso(o.c) + decoSVG(o.d, o.c, o.dc);
+  }
+  const [hb, hf] = hairSVG(hr, HAIRC[hc]);
+  const head = `<rect x="46" y="60" width="8" height="8" fill="${sd}"/><circle cx="24.5" cy="45" r="4.2" fill="${s}"/><circle cx="75.5" cy="45" r="4.2" fill="${s}"/><circle cx="50" cy="42" r="26" fill="${s}"/>`;
+  const vb = crop === "head" ? "4 -6 92 80" : "0 -6 100 132";
+  return `<svg class="av${crop === "head" ? " avh" : ""}" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${back}${hb}${body}${head}${faceSVG(fc, g)}${hf}${hatSVG(ht)}</svg>`;
+}
+
+const app = document.getElementById("app");
+const q = new URLSearchParams(location.search);
+const isHost = q.has("host"), room = (q.get("room") || "").replace(/\D/g, "").slice(0, 4);
+const LOCAL = q.has("local") || !FIREBASE_CONFIG.databaseURL;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const baseUrl = location.origin + location.pathname;
+
+/* ===== 실시간 저장소 (Firebase / 같은 브라우저 연습용) ===== */
+async function makeDB(room) {
+  if (LOCAL) {
+    const pre = "pz:" + room + ":", gcbs = [];
+    return {
+      set: (id, o) => localStorage.setItem(pre + id, JSON.stringify(o)),
+      remove: id => localStorage.removeItem(pre + id),
+      autoRemove: id => addEventListener("pagehide", () => localStorage.removeItem(pre + id)),
+      onReconnect: () => {},
+      gset: (sub, val) => { const k = pre + "#game"; let g = {}; try { g = JSON.parse(localStorage.getItem(k) || "{}"); } catch (e) {}
+        if (!sub) g = val || {}; else { const ps = sub.split("/"); let o = g; for (let i = 0; i < ps.length - 1; i++) o = o[ps[i]] = o[ps[i]] || {}; o[ps[ps.length - 1]] = val; }
+        localStorage.setItem(k, JSON.stringify(g)); gcbs.forEach(f => f(g)); },
+      gwatch: cb => { const k = pre + "#game"; gcbs.push(cb); let g = {}; try { g = JSON.parse(localStorage.getItem(k) || "{}"); } catch (e) {} cb(g);
+        addEventListener("storage", e => { if (e.key === k) { let v = {}; try { v = JSON.parse(e.newValue || "{}"); } catch (_) {} cb(v); } }); },
+      claim: async (key, w) => { const k = pre + "#game"; let g = {}; try { g = JSON.parse(localStorage.getItem(k) || "{}"); } catch (e) {}
+        if (!g.g || !g.g[key] || g.g[key].w) return false; g.g[key].w = w; localStorage.setItem(k, JSON.stringify(g)); gcbs.forEach(f => f(g)); return true; },
+      watch: (on, off) => {
+        for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith(pre) && !k.endsWith("#game")) on(k.slice(pre.length), JSON.parse(localStorage.getItem(k))); }
+        addEventListener("storage", e => { if (!e.key || !e.key.startsWith(pre) || e.key.endsWith("#game")) return; const id = e.key.slice(pre.length); e.newValue ? on(id, JSON.parse(e.newValue)) : off(id); });
+      }
+    };
+  }
+  const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+  const d = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");
+  const db = d.getDatabase(initializeApp(FIREBASE_CONFIG)), base = "pz/rooms/" + room + "/players";
+  const R = id => d.ref(db, base + "/" + id), gb = "pz/rooms/" + room + "/game";
+  return {
+    set: (id, o) => d.set(R(id), o).catch(() => {}),
+    remove: id => d.remove(R(id)),
+    autoRemove: id => d.onDisconnect(R(id)).remove(),
+    onReconnect: cb => d.onValue(d.ref(db, ".info/connected"), s => { if (s.val()) cb(); }),
+    gset: (sub, val) => d.set(d.ref(db, gb + (sub ? "/" + sub : "")), val).catch(() => {}),
+    gwatch: cb => d.onValue(d.ref(db, gb), s => cb(s.val() || {})),
+    claim: (key, w) => d.runTransaction(d.ref(db, gb + "/g/" + key + "/w"), cur => cur ? undefined : w).then(r => r.committed).catch(() => false),
+    watch: (on, off) => { const r = d.ref(db, base); d.onChildAdded(r, s => on(s.key, s.val())); d.onChildChanged(r, s => on(s.key, s.val())); d.onChildRemoved(r, s => off(s.key)); }
+  };
+}
+
+/* ===== 맵과 캐릭터 ===== */
+function buildMap(map) {
+  for (const [e, x, y, s] of DECO) {
+    const el = document.createElement("div"); el.className = "deco"; el.textContent = e;
+    el.style.cssText = `left:${x * 100}%;top:${y * 100}%;font-size:calc(var(--u)*${s});z-index:${Math.round(y * 1000)}`; map.appendChild(el);
+  }
+  const nt = document.createElement("div"); nt.className = "notice"; nt.textContent = "🎁 본인 이름의 선물을 수령 후 착석해주세요"; map.appendChild(nt);
+  const fit = () => map.style.setProperty("--u", map.clientWidth / 100 + "px");
+  fit(); addEventListener("resize", fit); new ResizeObserver(fit).observe(map);
+}
+function makeChar(map, p, me) {
+  const el = document.createElement("div"); el.className = "ch" + (me ? " me" : "");
+  el.innerHTML = `<div class="bub"></div><div class="e"></div><div class="n"></div>`;
+  map.appendChild(el);
+  const c = { el, x: p.x, y: p.y, tx: p.x, ty: p.y, mt: p.mt || 0, timer: 0 };
+  paintChar(c, p); place(c); return c;
+}
+function paintChar(c, p) { if (c.av !== p.c) { c.av = p.c; c.el.children[1].innerHTML = avatarSVG(p.c); } c.el.children[2].textContent = p.n || "?"; }
+function place(c) { c.el.style.left = c.x * 100 + "%"; c.el.style.top = c.y * 100 + "%"; c.el.style.zIndex = Math.round(c.y * 1000); }
+function say(c, text) {
+  const b = c.el.children[0]; b.textContent = text; b.classList.add("show");
+  clearTimeout(c.timer); c.timer = setTimeout(() => b.classList.remove("show"), BUBBLE_MS);
+}
+function scene(map, db, selfId, onCount) {
+  const others = new Map();
+  db.watch((id, p) => {
+    if (!p || typeof p.x !== "number" || id === selfId) return;
+    let c = others.get(id);
+    if (!c) { c = makeChar(map, p, false); others.set(id, c); onCount(others.size); }
+    else { paintChar(c, p); c.tx = p.x; c.ty = p.y; if (p.mt && p.mt !== c.mt && p.m) say(c, p.m); c.mt = p.mt || 0; }
+  }, id => { const c = others.get(id); if (c) { c.el.remove(); others.delete(id); onCount(others.size); } });
+  let prev = performance.now();
+  (function loop(now) {
+    const k = Math.min(1, (now - prev) / 1000 * 12); prev = now;
+    for (const c of others.values()) { if (Math.abs(c.tx - c.x) + Math.abs(c.ty - c.y) > .0005) { c.x += (c.tx - c.x) * k; c.y += (c.ty - c.y) * k; place(c); } }
+    requestAnimationFrame(loop);
+  })(prev);
+}
+
+/* ===== 선물 잡기 게임 ===== */
+const GIFT_SEC = 10, GIFT_TOTAL = 3;
+const GIFT_SVG = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="14" y="42" width="72" height="50" rx="5" fill="#2f6fe0"/><rect x="8" y="26" width="84" height="20" rx="5" fill="#4b8bff"/>
+<rect x="43" y="26" width="14" height="66" fill="#fff"/><rect x="14" y="60" width="72" height="9" fill="#fff" opacity=".9"/>
+<path d="M50 26 C36 4 14 8 22 22 C26 28 40 28 50 26Z M50 26 C64 4 86 8 78 22 C74 28 60 28 50 26Z" fill="#fff" stroke="#c9d8ff" stroke-width="2"/><circle cx="50" cy="26" r="6" fill="#ffd23f"/></svg>`;
+function gameUI(map, db, onChange) {
+  map.insertAdjacentHTML("beforeend", '<div class="toast" id="toast"></div><div class="winners" id="winners"></div>');
+  const toast = map.querySelector("#toast"), wbox = map.querySelector("#winners"), els = new Map(), seen = new Set();
+  const st = { game: {} }; let first = true, tt = 0;
+  db.gwatch(g => {
+    st.game = g || {}; const gs = st.game.g || {};
+    for (const [k, el] of els) if (!gs[k] || gs[k].w) { el.remove(); els.delete(k); }
+    const wins = [];
+    Object.keys(gs).sort().forEach(k => { const v = gs[k];
+      if (!v.w) { if (!els.has(k)) { const el = document.createElement("div"); el.className = "gift"; el.innerHTML = GIFT_SVG;
+          el.style.left = v.x * 100 + "%"; el.style.top = v.y * 100 + "%"; el.style.zIndex = Math.round(v.y * 1000); map.appendChild(el); els.set(k, el); } }
+      else { wins.push(v.w); const key = (st.game.t || 0) + k;
+        if (!seen.has(key)) { seen.add(key); if (!first) { toast.textContent = "🎉 " + (v.w.n || "?") + " 님 당첨!"; toast.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove("show"), 3500); } } } });
+    wbox.style.display = wins.length ? "block" : "none";
+    wbox.innerHTML = "<b>🎁 당첨자</b><br>" + wins.map((w, i) => (i + 1) + ". " + esc(w.n || "?")).join("<br>");
+    first = false; if (onChange) onChange(st.game, wins);
+  });
+  return st;
+}
+
+/* ===== 화면: 첫 화면 ===== */
+function entry() {
+  app.innerHTML = `<div class="center"><h1><small>'27 VS JUNIOR BOARD 대표선거</small>JB 광장</h1>
+    <p>스크린에 보이는 접속코드 4자리를 입력하세요</p>
+    <div class="row"><input id="code" inputmode="numeric" maxlength="4" placeholder="접속코드"><button id="go">입장</button></div>
+    <div class="err" id="err"></div>
+    <button class="ghost" id="host">진행자 화면 열기</button></div>`;
+  const go = () => { const v = document.getElementById("code").value.replace(/\D/g, ""); if (v.length !== 4) { document.getElementById("err").textContent = "숫자 4자리를 입력해 주세요"; return; } location.search = "?room=" + v + (LOCAL ? "&local" : ""); };
+  document.getElementById("go").onclick = go;
+  document.getElementById("code").onkeydown = e => { if (e.key === "Enter") go(); };
+  document.getElementById("host").onclick = () => { location.search = "?host&room=" + String(Math.floor(1000 + Math.random() * 9000)) + (LOCAL ? "&local" : ""); };
+}
+
+/* ===== 화면: 진행자(스크린) ===== */
+async function host() {
+  const joinUrl = baseUrl + "?room=" + room + (LOCAL ? "&local" : "");
+  app.innerHTML = `${LOCAL ? '<div class="banner">연습 모드: 같은 브라우저의 다른 탭끼리만 연결됩니다</div>' : ""}
+    <div class="host"><div class="map" id="map"><div class="panel"><div class="qr" id="qr"></div>
+    <div class="lbl">QR을 찍거나 접속코드 입력</div><div class="code">${room}</div><div class="url">${esc(baseUrl)}</div>
+    <div class="cnt">접속 <span id="cnt">0</span>명</div>
+    <div class="btns"><button id="gstart">🎁 게임 시작</button><button class="ghost" id="gidle">대기화면으로</button></div></div>
+    <div class="result" id="result"></div></div></div>`;
+  const map = document.getElementById("map"); buildMap(map);
+  try { new QRCode(document.getElementById("qr"), { text: joinUrl, width: 170, height: 170, correctLevel: QRCode.CorrectLevel.M }); } catch (e) { document.getElementById("qr").style.display = "none"; }
+  let db; try { db = await makeDB(room); } catch (e) { map.insertAdjacentHTML("beforeend", '<div class="panel" style="left:auto;right:16px">서버 연결 실패. 네트워크를 확인하세요.</div>'); return; }
+  scene(map, db, null, n => document.getElementById("cnt").textContent = n);
+  const bs = document.getElementById("gstart"), bi = document.getElementById("gidle"), res = document.getElementById("result"); let game = {}, timer = 0;
+  const spawn = () => { if (game.s !== "play") return; const n = Object.keys(game.g || {}).length; if (n >= GIFT_TOTAL) return;
+    db.gset("g/g" + (n + 1), { x: +(.12 + Math.random() * .76).toFixed(3), y: +(.34 + Math.random() * .46).toFixed(3) }); };
+  const arm = () => { clearInterval(timer); timer = setInterval(spawn, GIFT_SEC * 1000); };
+  gameUI(map, db, (g, wins) => { game = g; const n = Object.keys(g.g || {}).length;
+    if (g.s === "play" && n >= GIFT_TOTAL && wins.length >= GIFT_TOTAL) { db.gset("s", "done"); return; }
+    bs.disabled = g.s === "play"; bs.textContent = g.s === "play" ? "게임 진행 중 (" + wins.length + "/" + GIFT_TOTAL + ")" : g.s === "done" ? "🎁 다시 시작" : "🎁 게임 시작";
+    bi.style.display = g.s === "play" || g.s === "done" ? "" : "none";
+    res.style.display = g.s === "done" ? "flex" : "none";
+    if (g.s === "done") res.innerHTML = "<h2>🎁 당첨을 축하합니다!</h2><div class='rw'>" + wins.map(w => "<div class='w'>" + avatarSVG(w.c) + "<span>" + esc(w.n || "?") + "</span></div>").join("") + "</div>";
+  });
+  bs.onclick = () => { db.gset("", { s: "play", t: Date.now() }); arm(); };
+  bi.onclick = () => { clearInterval(timer); db.gset("", { s: "idle" }); };
+  res.onclick = () => { res.style.display = "none"; };
+  arm();
+  addEventListener("keydown", e => { if (e.key === "f" || e.key === "F") { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (_) {} } });
+}
+
+/* ===== 화면: 참가자 입장 ===== */
+function join() {
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem("pz:me2") || "{}"); } catch (e) {}
+  let av = parseAv(saved.c || randomAv()), tab = 0;
+  const TABS = ["기본", "얼굴", "머리", "모자", "의상"];
+  app.innerHTML = `<div class="join">
+    <div class="jtop"><div class="pvw" id="pvw"></div>
+      <div class="jside"><input id="name" maxlength="8" placeholder="이름 (최대 8자)" value="${esc(saved.n || "")}">
+        <button class="ghost" id="rnd" type="button">🎲 랜덤</button></div></div>
+    <div class="tabs" id="tabs">${TABS.map((t, i) => `<button type="button" data-t="${i}">${t}</button>`).join("")}</div>
+    <div class="opts" id="opts"></div>
+    <div class="err" id="err"></div>
+    <button class="big" id="go" type="button">입장하기</button></div>`;
+  const pvw = document.getElementById("pvw"), opts = document.getElementById("opts"), tabs = document.getElementById("tabs");
+  const withAv = (k, v) => { const a = av.slice(); a[k] = v; return a.join("."); };
+  const range = n => Array.from({ length: n }, (_, i) => i);
+  const cell = (k, v, crop) => `<button type="button" class="oc ${av[k] === v ? "sel" : ""}" data-k="${k}" data-v="${v}">${avatarSVG(withAv(k, v), crop)}</button>`;
+  const sw = (k, v, c) => `<button type="button" class="sw ${av[k] === v ? "sel" : ""}" data-k="${k}" data-v="${v}" style="background:${c}"></button>`;
+  const seg = (k, names) => `<div class="seg">${names.map((t, i) => `<button type="button" class="${av[k] === i ? "sel" : ""}" data-k="${k}" data-v="${i}">${t}</button>`).join("")}</div>`;
+  function draw() {
+    pvw.innerHTML = avatarSVG(av.join("."));
+    tabs.querySelectorAll("button").forEach(b => b.classList.toggle("sel", +b.dataset.t === tab));
+    const top = opts.scrollTop; let h;
+    if (tab === 0) h = `<h4>성별</h4>${seg(0, ["남", "여"])}<h4>피부</h4><div class="grid">${SKINS.map((c, i) => sw(1, i, c)).join("")}</div>`;
+    else if (tab === 1) h = `<h4>얼굴</h4><div class="grid">${range(15).map(i => cell(2, i, "head")).join("")}</div>`;
+    else if (tab === 2) h = `<h4>머리 스타일</h4><div class="grid">${range(15).map(i => cell(3, i, "head")).join("")}</div><h4>머리색</h4><div class="grid">${HAIRC.map((c, i) => sw(4, i, c)).join("")}</div>`;
+    else if (tab === 3) h = `<h4>모자</h4><div class="grid">${range(16).map(i => cell(5, i, "head")).join("")}</div>`;
+    else h = `<h4>의상</h4>${seg(6, ["원피스", "투피스"])}<div class="grid" style="margin-top:8px">${range(15).map(i => cell(av[6] ? 8 : 7, i)).join("")}</div>`;
+    opts.innerHTML = h; opts.scrollTop = top;
+  }
+  tabs.onclick = e => { const b = e.target.closest("[data-t]"); if (b) { tab = +b.dataset.t; opts.scrollTop = 0; draw(); } };
+  opts.onclick = e => { const b = e.target.closest("[data-k]"); if (b) { av[+b.dataset.k] = +b.dataset.v; draw(); } };
+  document.getElementById("rnd").onclick = () => { av = parseAv(randomAv()); draw(); };
+  draw();
+  const go = () => { const n = document.getElementById("name").value.trim().slice(0, 8); if (!n) { document.getElementById("err").textContent = "이름을 입력해 주세요"; document.getElementById("name").focus(); return; }
+    const code = av.join("."); try { localStorage.setItem("pz:me2", JSON.stringify({ n, c: code })); } catch (e) {} play(n, code); };
+  document.getElementById("go").onclick = go;
+  document.getElementById("name").onkeydown = e => { if (e.key === "Enter") e.target.blur(); };
+}
+
+/* ===== 화면: 참가자 플레이 ===== */
+async function play(name, chr) {
+  let id; try { id = sessionStorage.getItem("pz:id"); if (!id) { id = "p" + Math.random().toString(36).slice(2, 10); sessionStorage.setItem("pz:id", id); } } catch (e) { id = "p" + Math.random().toString(36).slice(2, 10); }
+  app.innerHTML = `${LOCAL ? '<div class="banner">연습 모드</div>' : ""}<div class="play">
+    <div class="top"><span><b>${esc(name)}</b></span><span>접속 <b id="cnt">1</b>명 · 코드 ${room}</span></div>
+    <div class="map" id="map"></div>
+    <div class="ctl"><div class="pad" id="pad"><div class="knob" id="knob"></div></div>
+      <div class="chat"><div class="row"><input id="msg" maxlength="40" placeholder="메시지 입력" autocomplete="off" enterkeyhint="send"><button id="send">전송</button></div>
+      <div class="hint">조이스틱으로 이동 · 메시지는 말풍선으로 5초간 보여요</div></div></div></div>`;
+  const map = document.getElementById("map"); buildMap(map);
+  let db; try { db = await makeDB(room); } catch (e) { app.innerHTML = '<div class="center"><h1>연결 실패</h1><p>와이파이 대신 LTE/5G로 다시 시도해 주세요.</p><button onclick="location.reload()">다시 시도</button></div>'; return; }
+  const me = { n: name, c: chr, x: .35 + Math.random() * .3, y: .68 + Math.random() * .14, m: "", mt: 0 };
+  const my = makeChar(map, me, true);
+  const push = () => db.set(id, { n: me.n, c: me.c, x: +me.x.toFixed(4), y: +me.y.toFixed(4), m: me.m, mt: me.mt });
+  db.onReconnect(() => { db.autoRemove(id); push(); });
+  db.autoRemove(id); push();
+  scene(map, db, id, n => document.getElementById("cnt").textContent = n + 1);
+  const G = gameUI(map, db), claiming = {};
+
+  // 조이스틱 + 키보드
+  const pad = document.getElementById("pad"), knob = document.getElementById("knob"); let jx = 0, jy = 0; const keys = new Set();
+  const setJ = e => { const r = pad.getBoundingClientRect(), R = r.width / 2; let dx = (e.clientX - r.left - R) / R, dy = (e.clientY - r.top - R) / R; const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; }
+    jx = dx; jy = dy; knob.style.transform = `translate(calc(-50% + ${dx * R * .55}px),calc(-50% + ${dy * R * .55}px))`; };
+  const endJ = () => { jx = jy = 0; knob.style.transform = "translate(-50%,-50%)"; };
+  pad.addEventListener("pointerdown", e => { e.preventDefault(); try { pad.setPointerCapture(e.pointerId); } catch (_) {} setJ(e); });
+  pad.addEventListener("pointermove", e => { if (e.buttons || e.pointerType === "touch") { if (pad.hasPointerCapture && pad.hasPointerCapture(e.pointerId)) setJ(e); } });
+  pad.addEventListener("pointerup", endJ); pad.addEventListener("pointercancel", endJ);
+  const KEY = { ArrowLeft: "l", ArrowRight: "r", ArrowUp: "u", ArrowDown: "d", a: "l", d: "r", w: "u", s: "d" };
+  addEventListener("keydown", e => { if (e.target.tagName === "INPUT") return; if (KEY[e.key]) { keys.add(KEY[e.key]); e.preventDefault(); } });
+  addEventListener("keyup", e => { if (KEY[e.key]) keys.delete(KEY[e.key]); });
+  addEventListener("blur", () => keys.clear());
+
+  // 채팅
+  const msg = document.getElementById("msg");
+  const send = () => { const t = msg.value.trim().slice(0, 40); if (!t) return; msg.value = ""; me.m = t; me.mt = Date.now(); say(my, t); push(); };
+  document.getElementById("send").onclick = send;
+  msg.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); send(); } });
+
+  // 이동 루프
+  let prev = performance.now(), lastSend = 0, dirty = false;
+  (function loop(now) {
+    const dt = Math.min(.05, (now - prev) / 1000); prev = now;
+    let dx = jx + (keys.has("r") ? 1 : 0) - (keys.has("l") ? 1 : 0), dy = jy + (keys.has("d") ? 1 : 0) - (keys.has("u") ? 1 : 0);
+    const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; }
+    if (m > .08) {
+      const asp = map.clientHeight ? map.clientWidth / map.clientHeight : 1;
+      me.x = Math.min(.96, Math.max(.04, me.x + dx * SPEED * dt));
+      me.y = Math.min(.86, Math.max(.14, me.y + dy * SPEED * asp * dt));
+      my.x = me.x; my.y = me.y; place(my); dirty = true;
+    }
+    if (G.game.s === "play" && G.game.g) { const gs = G.game.g, W = map.clientWidth, H = map.clientHeight, R = W * .055;
+      let won = false; for (const k in gs) if (gs[k].w && gs[k].w.id === id) won = true;
+      if (!won) for (const k in gs) { const v = gs[k], ck = (G.game.t || 0) + k;
+        if (!v.w && !claiming[ck] && Math.hypot((v.x - me.x) * W, (v.y - me.y) * H) < R) { claiming[ck] = true; db.claim(k, { id, n: me.n, c: me.c }).then(ok => { if (!ok) claiming[ck] = false; }); break; } } }
+    if (dirty && now - lastSend > SEND_MS) { lastSend = now; dirty = false; push(); }
+    requestAnimationFrame(loop);
+  })(prev);
+}
+
+/* ===== 시작 ===== */
+if (!room) { if (isHost) location.search = "?host&room=" + String(Math.floor(1000 + Math.random() * 9000)) + (LOCAL ? "&local" : ""); else entry(); }
+else if (isHost) host(); else join();
+</script>
+</body>
+</html>
